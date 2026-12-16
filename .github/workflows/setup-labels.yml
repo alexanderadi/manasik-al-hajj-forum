@@ -1,0 +1,83 @@
+name: Configurer les 6 labels thématiques du Forum
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/setup-labels.yml'
+
+permissions:
+  issues: write
+
+jobs:
+  sync-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Créer ou mettre à jour les 6 labels thématiques
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = [
+              {
+                name: 'urgent',
+                color: 'D93F0B',
+                description: 'Urgence ou alerte nécessitant une aide immédiate sur place'
+              },
+              {
+                name: 'orientation-tentes',
+                color: '1D76DB',
+                description: 'Orientation, portes du Haram, tentes de Mina et points de repère'
+              },
+              {
+                name: 'objets-perdus',
+                color: 'FBCA04',
+                description: 'Déclaration d\'objets perdus ou trouvés'
+              },
+              {
+                name: 'sante-conseils',
+                color: '0E8A16',
+                description: 'Santé, hydratation, pharmacies et conseils pratiques'
+              },
+              {
+                name: 'transport',
+                color: '5319E7',
+                description: 'Métro Al-Mashaer, navettes de bus et train Haramain'
+              },
+              {
+                name: 'rites-questions',
+                color: '006B75',
+                description: 'Questions pratiques sur les rites du Hajj et de l\'Omra'
+              }
+            ];
+
+            for (const label of labels) {
+              try {
+                await github.rest.issues.getLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label.name
+                });
+                await github.rest.issues.updateLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label.name,
+                  color: label.color,
+                  description: label.description
+                });
+                console.log(`Label mis à jour : ${label.name}`);
+              } catch (err) {
+                if (err.status === 404) {
+                  await github.rest.issues.createLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    name: label.name,
+                    color: label.color,
+                    description: label.description
+                  });
+                  console.log(`Label créé : ${label.name}`);
+                } else {
+                  throw err;
+                }
+              }
+            }
