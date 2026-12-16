@@ -1,0 +1,19 @@
+name: "🩺 Santé & Conseils"
+description: "Hydratation, protection chaleur, pharmacies proches, conseils médicaux pratiques."
+title: "[Santé] "
+labels: ["sante-conseils"]
+body:
+  - type: input
+    id: lieu
+    attributes:
+      label: "Lieu"
+      placeholder: "Ex. Mina, Arafat, La Mecque..."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Votre conseil ou question santé"
+      placeholder: "Partagez un conseil pratique ou demandez une information (pharmacie, clinique, hydratation)..."
+    validations:
+      required: true

@@ -1,0 +1,24 @@
+name: "⛺ Orientation & Tentes"
+description: "Trouver une tente à Mina, une porte du Haram, un hôtel ou un point de rassemblement."
+title: "[Orientation] "
+labels: ["orientation-tentes"]
+body:
+  - type: dropdown
+    id: lieu
+    attributes:
+      label: "Zone concernée"
+      options:
+        - "Mina (Campement de tentes)"
+        - "La Mecque (Al-Haram)"
+        - "Arafat"
+        - "Muzdalifah"
+        - "Médine"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Votre question ou repère"
+      placeholder: "Ex. Numéro de tente, porte d'accès, horaire conseillé..."
+    validations:
+      required: true

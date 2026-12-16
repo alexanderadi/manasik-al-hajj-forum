@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forum d'Entraide — Manasik Al Hajj</title>
+  <meta name="description" content="Forum communautaire d'entraide des pèlerins du Hajj et de l'Omra : Orientation & Tentes, Santé & Conseils, Transport, Objets perdus & Urgences." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            night: '#081018',
+            card: '#101C27',
+            cardAlt: '#162636',
+            gold: '#F6CD61',
+            skyAccent: '#72B5F7',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-night text-slate-100 min-h-screen flex flex-col antialiased">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-night/90 border-b border-skyAccent/20">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#133E68] to-[#071220] border border-gold/60 flex items-center justify-center text-xl shrink-0">
+          🕋
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Manasik Al Hajj</h1>
+          <p class="text-xs text-slate-400 truncate">Forum d'Entraide des Pèlerins</p>
+        </div>
+      </div>
+      <a href="https://github.com/alexanderadi/manasik-al-hajj-forum/issues/new/choose"
+         target="_blank" rel="noopener"
+         class="shrink-0 inline-flex items-center gap-1.5 bg-gold hover:bg-amber-300 text-[#2B1D00] font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition shadow-lg shadow-gold/10">
+        <span>+ Nouveau sujet</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
+
+    <!-- HERO -->
+    <section class="rounded-2xl bg-gradient-to-br from-[#133E68] via-[#0D2742] to-[#071220] border border-gold/40 p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-gold text-[#2B1D00] px-2.5 py-1 rounded-full mb-2">
+            Communauté Hajj & Omra
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Entraide organisée par thèmes</h2>
+          <p class="text-sm text-sky-100/80 mt-1">
+            Retrouvez l'aide des pèlerins à La Mecque, Mina, Arafat, Muzdalifah et Médine.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="refreshBtn"
+                  class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition">
+            🔄 Actualiser
+          </button>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="mt-4">
+        <input id="searchInput" type="search"
+               placeholder="Rechercher un sujet, un lieu (Mina, Jamarat, Arafat, pharmacie...)"
+               class="w-full rounded-xl bg-night/70 border border-skyAccent/30 focus:border-gold focus:outline-none px-4 py-2.5 text-sm text-white placeholder-slate-400" />
+      </div>
+    </section>
+
+    <!-- THEMES GRID -->
+    <nav aria-label="Thèmes du forum">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-gold">Thèmes du Forum</h3>
+        <button id="resetThemeBtn" class="text-xs text-skyAccent hover:underline hidden">Voir tous les thèmes</button>
+      </div>
+      <div id="themesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </nav>
+
+    <!-- DISCUSSIONS LIST -->
+    <section aria-label="Discussions">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 id="listTitle" class="text-base font-bold text-white">Toutes les discussions</h3>
+        <a id="newInThemeLink"
+           href="https://github.com/alexanderadi/manasik-al-hajj-forum/issues/new/choose"
+           target="_blank" rel="noopener"
+           class="text-xs font-semibold text-gold hover:underline">
+          + Publier dans ce thème →
+        </a>
+      </div>
+
+      <div id="statusBox" class="hidden rounded-xl p-4 text-sm mb-3"></div>
+      <div id="issuesList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- MODAL LECTURE DISCUSSION -->
+  <div id="issueModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border border-skyAccent/30 w-full sm:max-w-2xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-skyAccent/20 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div id="modalMeta" class="text-xs text-slate-400 mb-1"></div>
+          <h4 id="modalTitle" class="text-base sm:text-lg font-extrabold text-white"></h4>
+        </div>
+        <button id="closeModalBtn" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0">✕</button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed text-slate-200"></div>
+      <div class="px-5 py-3.5 border-t border-skyAccent/20 bg-night/60 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-400">Répondre sur le forum officiel</span>
+        <a id="modalReplyLink" href="#" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 bg-gold hover:bg-amber-300 text-[#2B1D00] font-bold text-xs px-4 py-2 rounded-xl">
+          💬 Répondre
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-skyAccent/15 bg-card/60 mt-8">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>Manasik Al Hajj — Entraide des Pèlerins</span>
+      <a href="https://github.com/alexanderadi/manasik-al-hajj-forum" target="_blank" rel="noopener" class="text-skyAccent hover:underline">
+        Dépôt GitHub du Forum
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const REPO = 'alexanderadi/manasik-al-hajj-forum';
+    const THEMES = [
+      { id: 'all', name: 'Tous les thèmes', emoji: '🌐', desc: 'Toutes les discussions', label: null, template: '' },
+      { id: 'urgent', name: 'Urgent & Alertes', emoji: '🚨', desc: 'Aide immédiate sur place', label: 'urgent', template: '01_urgent.yml' },
+      { id: 'orientation', name: 'Orientation & Tentes', emoji: '⛺', desc: 'Mina, portes du Haram', label: 'orientation-tentes', template: '02_orientation_tentes.yml' },
+      { id: 'objets', name: 'Objets perdus', emoji: '🎒', desc: 'Trouvés & perdus', label: 'objets-perdus', template: '03_objets_perdus.yml' },
+      { id: 'sante', name: 'Santé & Conseils', emoji: '🩺', desc: 'Hydratation, pharmacies', label: 'sante-conseils', template: '04_sante_conseils.yml' },
+      { id: 'transport', name: 'Transport & Navettes', emoji: '🚌', desc: 'Métro, bus, Haramain', label: 'transport', template: '05_transport.yml' },
+      { id: 'rites', name: 'Rites & Questions', emoji: '📖', desc: 'Hajj, Omra, Jamarat', label: 'rites-questions', template: '06_rites_questions.yml' },
+    ];
+
+    let allIssues = [];
+    let activeTheme = 'all';
+    let searchQuery = '';
+
+    const themesGrid = document.getElementById('themesGrid');
+    const issuesList = document.getElementById('issuesList');
+    const statusBox = document.getElementById('statusBox');
+    const listTitle = document.getElementById('listTitle');
+    const newInThemeLink = document.getElementById('newInThemeLink');
+    const resetThemeBtn = document.getElementById('resetThemeBtn');
+
+    function matchesTheme(issue, theme) {
+      if (!theme.label) return true;
+      const labels = (issue.labels || []).map(l => l.name.toLowerCase());
+      const text = `${issue.title} ${issue.body || ''}`.toLowerCase();
+      if (labels.includes(theme.label)) return true;
+      if (theme.id === 'urgent') return text.includes('urgent');
+      if (theme.id === 'orientation') return text.includes('tente') || text.includes('orientation') || text.includes('porte');
+      if (theme.id === 'objets') return text.includes('objet') || text.includes('perdu') || text.includes('trouv');
+      if (theme.id === 'sante') return text.includes('sant') || text.includes('pharmacie') || text.includes('conseil') || text.includes('eau');
+      if (theme.id === 'transport') return text.includes('bus') || text.includes('métro') || text.includes('metro') || text.includes('transport') || text.includes('train');
+      if (theme.id === 'rites') return text.includes('rite') || text.includes('jamarat') || text.includes('tawaf') || text.includes('ihram');
+      return false;
+    }
+
+    function renderThemes() {
+      themesGrid.innerHTML = THEMES.map(t => {
+        const count = allIssues.filter(i => matchesTheme(i, t)).length;
+        const selected = activeTheme === t.id;
+        return `
+          <button data-theme="${t.id}"
+            class="text-left rounded-2xl p-3.5 border transition ${
+              selected
+                ? 'bg-cardAlt border-gold ring-1 ring-gold/50'
+                : 'bg-card border-skyAccent/20 hover:border-skyAccent/50'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xl">${t.emoji}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                selected ? 'bg-gold text-[#2B1D00]' : 'bg-white/10 text-slate-300'
+              }">${count}</span>
+            </div>
+            <div class="mt-2 font-bold text-xs sm:text-sm text-white truncate">${t.name}</div>
+            <div class="text-[11px] text-slate-400 truncate">${t.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      themesGrid.querySelectorAll('button[data-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTheme = btn.dataset.theme;
+          renderThemes();
+          renderIssues();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderIssues() {
+      const themeObj = THEMES.find(t => t.id === activeTheme) || THEMES[0];
+      listTitle.textContent = `${themeObj.emoji} ${themeObj.name}`;
+      resetThemeBtn.classList.toggle('hidden', activeTheme === 'all');
+      newInThemeLink.href = themeObj.template
+        ? `https://github.com/${REPO}/issues/new?template=${themeObj.template}`
+        : `https://github.com/${REPO}/issues/new/choose`;
+
+      const filtered = allIssues.filter(issue => {
+        if (!matchesTheme(issue, themeObj)) return false;
+        if (!searchQuery) return true;
+        const hay = `${issue.title} ${issue.body || ''} ${issue.user?.login || ''}`.toLowerCase();
+        return hay.includes(searchQuery);
+      });
+
+      if (filtered.length === 0) {
+        issuesList.innerHTML = `
+          <div class="rounded-2xl bg-card border border-skyAccent/20 p-8 text-center">
+            <div class="text-3xl mb-2">${themeObj.emoji}</div>
+            <p class="font-bold text-white">Aucune discussion dans ce thème pour le moment</p>
+            <p class="text-xs text-slate-400 mt-1">Soyez le premier à publier une question ou un conseil d'entraide.</p>
+          </div>`;
+        return;
+      }
+
+      issuesList.innerHTML = filtered.map(issue => {
+        const labelsHtml = (issue.labels || []).map(l => `
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-skyAccent/15 text-skyAccent border border-skyAccent/30">
+            ${escapeHtml(l.name)}
+          </span>`).join('');
+        const date = (issue.updated_at || '').split('T')[0];
+        return `
+          <article data-issue="${issue.number}"
+            class="cursor-pointer rounded-2xl bg-card hover:bg-cardAlt border border-skyAccent/20 hover:border-gold/50 p-4 transition">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-400 mb-1.5">
+              <span class="font-semibold text-slate-200">@${escapeHtml(issue.user?.login || 'Pèlerin')}</span>
+              <span>${date}</span>
+            </div>
+            <h4 class="font-bold text-white text-sm sm:text-base">${escapeHtml(issue.title)}</h4>
+            ${issue.body ? `<p class="text-xs sm:text-sm text-slate-300 mt-1.5 line-clamp-2">${escapeHtml(issue.body)}</p>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/10">
+              <div class="flex flex-wrap gap-1.5">${labelsHtml}</div>
+              <span class="text-xs text-gold font-semibold">💬 ${issue.comments} réponse${issue.comments > 1 ? 's' : ''}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      issuesList.querySelectorAll('article[data-issue]').forEach(card => {
+        card.addEventListener('click', () => {
+          const num = Number(card.dataset.issue);
+          const issue = allIssues.find(i => i.number === num);
+          if (issue) openModal(issue);
+        });
+      });
+    }
+
+    async function openModal(issue) {
+      const modal = document.getElementById('issueModal');
+      document.getElementById('modalTitle').textContent = issue.title;
+      document.getElementById('modalMeta').textContent = `#${issue.number} • Par @${issue.user?.login || 'Pèlerin'} • ${(issue.updated_at || '').split('T')[0]}`;
+      document.getElementById('modalReplyLink').href = `${issue.html_url}#issuecomment-new`;
+      const bodyEl = document.getElementById('modalBody');
+      bodyEl.innerHTML = `
+        <div class="whitespace-pre-wrap">${escapeHtml(issue.body || 'Aucun détail supplémentaire.')}</div>
+        <hr class="border-white/10" />
+        <div id="commentsArea" class="space-y-2.5 text-xs text-slate-400">Chargement des réponses...</div>
+      `;
+      modal.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/issues/${issue.number}/comments?per_page=50`);
+        const comments = res.ok ? await res.json() : [];
+        const commentsArea = document.getElementById('commentsArea');
+        if (!comments.length) {
+          commentsArea.innerHTML = '<p class="text-slate-400">Aucune réponse pour le moment.</p>';
+        } else {
+          commentsArea.innerHTML = comments.map(c => `
+            <div class="rounded-xl bg-night/70 border border-white/10 p-3">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                <strong class="text-skyAccent">@${escapeHtml(c.user?.login || 'Pèlerin')}</strong>
+                <span>${(c.updated_at || '').split('T')[0]}</span>
+              </div>
+              <div class="text-slate-200 whitespace-pre-wrap text-xs sm:text-sm">${escapeHtml(c.body)}</div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        document.getElementById('commentsArea').innerHTML = '<p class="text-red-400">Impossible de charger les réponses.</p>';
+      }
+    }
+
+    async function loadIssues() {
+      statusBox.className = 'rounded-xl p-3.5 text-xs bg-card border border-skyAccent/20 text-slate-300 mb-3';
+      statusBox.textContent = 'Chargement des discussions du forum...';
+      statusBox.classList.remove('hidden');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&sort=updated&per_page=50`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allIssues = data.filter(i => !i.pull_request);
+        statusBox.classList.add('hidden');
+        renderThemes();
+        renderIssues();
+      } catch (err) {
+        statusBox.className = 'rounded-xl p-4 text-xs bg-red-950/60 border border-red-500/40 text-red-200 mb-3';
+        statusBox.textContent = `Impossible de charger le forum (${err.message}). Vérifiez que le dépôt ${REPO} est bien Public.`;
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadIssues);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('issueModal').classList.add('hidden'));
+    document.getElementById('issueModal').addEventListener('click', e => {
+      if (e.target.id === 'issueModal') e.target.classList.add('hidden');
+    });
+    resetThemeBtn.addEventListener('click', () => {
+      activeTheme = 'all';
+      renderThemes();
+      renderIssues();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderIssues();
+    });
+
+    renderThemes();
+    loadIssues();
+  </script>
+</body>
+</html>

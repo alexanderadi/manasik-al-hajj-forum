@@ -1,0 +1,23 @@
+name: "🚌 Transport & Navettes"
+description: "Infos sur le métro Al-Mashaer, navettes de bus, train Haramain et trajets."
+title: "[Transport] "
+labels: ["transport"]
+body:
+  - type: dropdown
+    id: trajet
+    attributes:
+      label: "Trajet / Moyen de transport"
+      options:
+        - "Métro Al-Mashaer (Mina / Arafat / Muzdalifah)"
+        - "Bus / Navettes Hôtel - Haram"
+        - "Train Haramain (Jeddah / La Mecque / Médine)"
+        - "Taxi / Transfert aéroport"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Information ou question"
+      placeholder: "Horaires, affluence, station d'embarquement..."
+    validations:
+      required: true

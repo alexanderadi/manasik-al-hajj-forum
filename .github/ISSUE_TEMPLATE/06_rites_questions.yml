@@ -1,0 +1,12 @@
+name: "📖 Rites & Questions"
+description: "Questions pratiques sur les étapes du Hajj, de l'Omra et les invocations."
+title: "[Rites] "
+labels: ["rites-questions"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: "Votre question"
+      placeholder: "Ex. Horaires des Jamarat, Tawaf al-Ifadah, Ihram..."
+    validations:
+      required: true

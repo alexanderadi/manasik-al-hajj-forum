@@ -1,0 +1,25 @@
+name: "🚨 Urgent & Alertes"
+description: "Signaler une urgence (personne égarée, besoin d'aide immédiat sur place)."
+title: "[URGENT] "
+labels: ["urgent"]
+body:
+  - type: dropdown
+    id: lieu
+    attributes:
+      label: "Lieu actuel"
+      options:
+        - "La Mecque (Al-Haram)"
+        - "Mina (Tentes / Jamarat)"
+        - "Arafat"
+        - "Muzdalifah"
+        - "Médine (Masjid an-Nabawi)"
+        - "Autre"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Détails de l'urgence"
+      placeholder: "Décrivez précisément la situation et le point de repère (porte, numéro de tente, camp...)."
+    validations:
+      required: true

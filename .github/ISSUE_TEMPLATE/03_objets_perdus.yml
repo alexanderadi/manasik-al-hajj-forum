@@ -1,0 +1,28 @@
+name: "🎒 Objets perdus & trouvés"
+description: "Signaler un objet trouvé ou perdu (sac, téléphone, bracelet Nusuk, chaussures...)."
+title: "[Objet] "
+labels: ["objets-perdus"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: "Type de déclaration"
+      options:
+        - "Objet trouvé"
+        - "Objet perdu"
+    validations:
+      required: true
+  - type: input
+    id: lieu
+    attributes:
+      label: "Lieu exact"
+      placeholder: "Ex. Porte 79 Al-Haram, Tente B-42 Mina..."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Description (sans données sensibles)"
+      placeholder: "Couleur, signe distinctif, comment vous contacter..."
+    validations:
+      required: true
